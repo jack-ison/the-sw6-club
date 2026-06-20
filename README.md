@@ -40,3 +40,21 @@ npm run smoke
 Admin users are controlled in `/Users/jackison/Documents/First Codex Project/Web Apps/app.js` with:
 
 - `ADMIN_EMAILS`
+
+## V2 Rebuild Preview
+
+A clean rebuild scaffold lives in `/Users/jackison/Documents/First Codex Project/Web Apps/v2`.
+
+Run it locally with:
+
+```bash
+npm run v2:serve
+```
+
+Then open:
+
+```text
+http://localhost:5174
+```
+
+The V2 scaffold uses mock local data for now. The next step is wiring `/Users/jackison/Documents/First Codex Project/Web Apps/v2/src/data.js` to the clean Supabase schema.
