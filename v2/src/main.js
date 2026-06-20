@@ -1,6 +1,6 @@
 import { ADMIN_EMAILS, CHELSEA_SCORERS } from "./config.js";
 import { state, createEmptyPrediction, hydrateRoute, setRoute } from "./state.js";
-import { fetchAdminResults, fetchGlobalLeaderboard, fetchNextFixture, fetchPastGames, fetchSavedPrediction, getAuthUser, getLockTime, loadDraft, saveDraft, savePrediction, signInMock, signOut } from "./data.js";
+import { fetchAdminResults, fetchGlobalLeaderboard, fetchNextFixture, fetchPastGames, fetchSavedPrediction, getAuthUser, getLockTime, loadDraft, saveDraft, savePrediction, signInMock, signOut, subscribeToAuthChanges } from "./data.js";
 import { scorePrediction } from "./scoring.js";
 
 const app = document.querySelector("#app");
@@ -15,6 +15,11 @@ async function boot() {
   await loadCoreData();
   render();
   bindGlobalEvents();
+  subscribeToAuthChanges(async () => {
+    await refreshSession();
+    await loadCoreData();
+    render();
+  });
 }
 
 async function refreshSession() {
@@ -29,7 +34,7 @@ async function loadCoreData() {
   state.savedPrediction = saved;
   state.predictionDraft = { ...draft, fixtureId: state.nextFixture?.id || null };
   state.leaderboard = await fetchGlobalLeaderboard();
-  state.pastGames = await fetchPastGames();
+  state.pastGames = await fetchPastGames(state.user?.id);
   state.adminResults = state.isAdmin ? await fetchAdminResults() : [];
 }
 
@@ -57,7 +62,7 @@ function render() {
         ${isSignedIn ? navButton("account", "Account") : ""}
       </div>
       <div class="auth-actions">
-        ${isSignedIn ? `<button class="soft-btn" data-action="sign-out">Sign out</button>` : `<button class="soft-btn" data-action="mock-sign-in">Preview sign in</button>`}
+        ${isSignedIn ? `<button class="soft-btn" data-action="sign-out">Sign out</button>` : `<button class="soft-btn" data-action="mock-sign-in">Sign in</button>`}
       </div>
     </nav>
 
@@ -139,7 +144,7 @@ function renderSignedOutPrompt() {
       <h3>Sign in to start playing.</h3>
       <p>You can try the predictor here, but you’ll need an account to submit before the lock.</p>
       <div class="button-row">
-        <button class="primary-btn compact" data-action="mock-sign-in">Preview sign in</button>
+        <button class="primary-btn compact" data-action="mock-sign-in">Sign in</button>
       </div>
     </section>
   `;
@@ -277,11 +282,8 @@ function bindGlobalEvents() {
 }
 
 async function handleMockSignIn() {
-  await signInMock("jackwilliamison@gmail.com");
-  await refreshSession();
-  await loadCoreData();
-  state.ui.notice = "Signed in for V2 preview.";
-  renderWithNoticeTimeout();
+  saveDraft(state.nextFixture, state.predictionDraft);
+  await signInMock();
 }
 
 async function handleSignOut() {

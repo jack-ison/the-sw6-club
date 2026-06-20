@@ -20,7 +20,7 @@ const optionalFiles = [
   "privacy.html",
   "favicon.png"
 ];
-const optionalDirs = ["assets", "images"];
+const optionalDirs = ["assets", "images", "v2"];
 const htmlFiles = [...requiredFiles, ...optionalFiles].filter((file) => file.endsWith(".html"));
 
 await rm(distDir, { recursive: true, force: true });
